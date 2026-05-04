@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Social Lead Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/styles.css?v=3" />
+  </head>
+  <body data-site-view="dashboard">
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="#" id="brand-home">
+          <span class="brand__mark">SL</span>
+          <span class="brand__text">
+            <span class="brand__title">Social Lead Console</span>
+            <span class="brand__tag">Voice · Chat · Calling</span>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <button type="button" class="site-nav__btn is-active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="site-nav__btn" data-view="social">Social leads</button>
+          <button type="button" class="site-nav__btn" data-view="integration">Integration</button>
+          <button type="button" class="site-nav__btn" data-view="calls">Call history</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div id="view-dashboard" class="view-panel">
+        <aside class="dashboard-call-spot" aria-label="Outbound call">
+          <div class="dashboard-call-card">
+            <p class="dashboard-call-card__eyebrow">Phone</p>
+            <p class="dashboard-call-card__title">Place a call</p>
+            <p class="dashboard-call-card__hint">Uses Vapi from your server <code>.env</code>. Optional: select a social lead first for context.</p>
+            <button type="button" class="dashboard-call-card__btn" id="dash-call-open" aria-haspopup="dialog" aria-controls="call-modal">
+              Start call
+            </button>
+          </div>
+        </aside>
+        <section class="hero">
+          <h1>Cepoch</h1>
+        </section>
+      </div>
+
+      <div id="view-social" class="view-panel" hidden>
+        <aside class="dashboard-call-spot" aria-label="Call selected lead">
+          <div class="dashboard-call-card">
+            <p class="dashboard-call-card__eyebrow">Selected lead</p>
+            <p class="dashboard-call-card__title">Outbound call</p>
+            <p id="social-selected-label" class="dashboard-call-card__hint">Select a row for CRM context (voice + Vapi metadata).</p>
+            <button type="button" class="dashboard-call-card__btn" id="social-call-open" aria-controls="call-modal">Start call</button>
+          </div>
+        </aside>
+        <section class="hero">
+          <h1>Social leads</h1>
+          <div class="leads-toolbar">
+            <button type="button" class="btn-secondary" id="social-refresh">Refresh</button>
+            <p id="social-status" class="leads-status" role="status"></p>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="leads-table" id="social-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Name</th>
+                    <th>Sender ID</th>
+                    <th>Type</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Summary</th>
+                    <th>Conversation</th>
+                  </tr>
+                </thead>
+                <tbody id="social-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-integration" class="view-panel" hidden>
+        <section class="hero">
+          <h1>Social media integration</h1>
+          <p class="hero__lead">
+            Leads are loaded as CSV. Point the server at your Google Sheet export URL, or keep syncing a CSV file into this repo (same columns as your pipeline).
+          </p>
+          <h2 style="font-size: 1.05rem; margin: 1.25rem 0 0.5rem">Google Sheet</h2>
+          <p class="hero__lead" style="margin-top: 0">
+            Sheet ID (default): <code>1R4R2eKSKHy9pD4UVwdUObOH6e264RmVI46Qew02s54w</code><br />
+            Export URL pattern:
+          </p>
+          <div class="code-block">
+            https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/export?format=csv&amp;gid=0
+          </div>
+          <p class="hero__lead">
+            The sheet must be reachable without Google Sign-In (e.g. <strong>Share → Anyone with the link → Viewer</strong>), or the server will fall back to local CSV files.
+          </p>
+          <h2 style="font-size: 1.05rem; margin: 1.25rem 0 0.5rem">Environment variables</h2>
+          <p class="hero__lead" style="margin-top: 0">Set in the repo root <code>.env</code> (same as the main voice stack):</p>
+          <div class="code-block">
+            GOOGLE_SHEET_ID=… &nbsp; (optional; default is the sheet above)<br />
+            GOOGLE_SHEET_GID=0<br />
+            SOCIAL_SHEET_CSV_URL=… &nbsp; (optional full export URL; overrides ID/GID)<br />
+            SOCIAL_LEADS_LOCAL_PATH=Social Leads - Social Leads.csv &nbsp; (optional path under repo root)<br />
+            <br />
+            OPENAI_API_KEY=…<br />
+            <strong>N8N_SOCIAL_WEBHOOK_URL</strong>=… &nbsp; (Unified KB chat — <code>/webhook/…/chat</code>)<br />
+            If unset, falls back to N8N_WEBHOOK_URL (same as main app).<br />
+            Optional same-origin webhooks as US Real Estate (after importing the updated Internal workflow):<br />
+            <code>/webhook/conversation-history</code> (GET history) · <code>/webhook/us-real-estate-quick-summary</code> (POST quick summary).<br />
+            VAPI_PRIVATE_KEY=… &nbsp; VAPI_ASSISTANT_ID=… &nbsp; VAPI_PHONE_NUMBER_ID=…
+          </div>
+          <p class="hero__lead">
+            Local fallbacks tried in order: <code>SOCIAL_LEADS_LOCAL_PATH</code>, repo file <code>Social Leads - Social Leads.csv</code>,
+            <code>social_console/data/social_leads.csv</code>.
+          </p>
+        </section>
+      </div>
+
+      <div id="view-calls" class="view-panel" hidden>
+        <section class="hero">
+          <h1>Call history</h1>
+          <p class="hero__lead">Proxied from Vapi. Refresh after outbound calls.</p>
+          <div class="leads-toolbar">
+            <button type="button" class="btn-secondary" id="vapi-refresh">Refresh</button>
+            <p id="vapi-status" class="leads-status" role="status"></p>
+          </div>
+          <div id="vapi-list" class="vapi-calls-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="call-modal" class="dashboard-call-modal" hidden aria-modal="true" role="dialog">
+      <div class="dashboard-call-modal__backdrop" id="call-modal-backdrop"></div>
+      <div class="dashboard-call-modal__panel">
+        <button type="button" class="dashboard-call-modal__x" id="call-modal-x" aria-label="Close">×</button>
+        <h2 style="margin: 0 0 1rem; font-size: 1.2rem">Outbound call</h2>
+        <form id="vapi-form">
+          <label class="vapi-modal-field">
+            <span class="vapi-modal-field__label">Full name</span>
+            <input type="text" id="vapi-name" name="name" required autocomplete="name" />
+          </label>
+          <label class="vapi-modal-field">
+            <span class="vapi-modal-field__label">Phone (E.164)</span>
+            <input type="tel" id="vapi-phone" name="phone" required autocomplete="tel" placeholder="+12025550123" />
+          </label>
+          <label class="vapi-modal-field">
+            <span class="vapi-modal-field__label">Email</span>
+            <input type="email" id="vapi-email" name="email" required autocomplete="email" />
+          </label>
+          <button type="submit" class="vapi-outbound-submit" id="vapi-submit">Place call</button>
+        </form>
+        <p id="vapi-form-status" class="vapi-outbound-status" role="status"></p>
+      </div>
+    </div>
+
+    <button id="sc-chat-btn" type="button" aria-label="Open chat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    </button>
+    <div id="sc-chat-panel" class="hidden" role="dialog" aria-label="Chat">
+      <div class="sc-chat-header">
+        <div>
+          <h4>Assistant</h4>
+          <span>n8n + voice</span>
+        </div>
+        <button id="sc-chat-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="re-voice-call-bar" class="re-voice-call-bar hidden" aria-live="polite">
+        <span>Listening…</span>
+        <button type="button" id="re-voice-end-btn" class="re-voice-end-btn">End</button>
+      </div>
+      <div id="sc-chat-messages">
+        <div class="sc-msg bot">Hi — how can I help?</div>
+      </div>
+      <div class="sc-chat-footer">
+        <button id="sc-chat-mic" type="button" aria-label="Voice call" title="Voice call">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z" />
+            <path d="M19 11a7 7 0 0 1-14 0" />
+          </svg>
+        </button>
+        <textarea id="sc-chat-input" placeholder="Message…" rows="1"></textarea>
+        <button id="sc-chat-send" type="button" aria-label="Send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="leads-hover-popover" class="leads-hover-popover" hidden role="tooltip"></div>
+
+    <script src="/static/js/voice-client.js?v=1"></script>
+    <script>
+      (function () {
+        var sessionId = 'sc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+        sessionStorage.setItem('re_session_id', sessionId);
+
+        var chatBtn = document.getElementById('sc-chat-btn');
+        var chatPanel = document.getElementById('sc-chat-panel');
+        var chatClose = document.getElementById('sc-chat-close');
+        var input = document.getElementById('sc-chat-input');
+        var sendBtn = document.getElementById('sc-chat-send');
+        var micBtn = document.getElementById('sc-chat-mic');
+        var msgs = document.getElementById('sc-chat-messages');
+        var wsTypingEl = null;
+
+        function escapeHtml(s) {
+          return String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function applyInlineBold(s) {
+          return s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        }
+
+        /** Safe subset: ## / ### headings, **bold**, - lists (n8n KB replies). */
+        function socialMarkdownToHtml(src) {
+          var raw = String(src || '');
+          var text = escapeHtml(raw.replace(/\r\n/g, '\n').trimEnd());
+          if (!text) return '';
+          var lines = text.split('\n');
+          var parts = [];
+          var listOpen = false;
+          function closeList() {
+            if (listOpen) {
+              parts.push('</ul>');
+              listOpen = false;
+            }
+          }
+          for (var i = 0; i < lines.length; i++) {
+            var tr = lines[i].trim();
+            if (!tr) {
+              closeList();
+              continue;
+            }
+            var m;
+            if ((m = tr.match(/^\*\*(##\s+.+)\*\*$/))) {
+              closeList();
+              var ht = m[1].replace(/^##\s+/, '');
+              parts.push('<h3 class="sc-md-h">' + applyInlineBold(ht) + '</h3>');
+            } else if ((m = tr.match(/^##\s+(.+)$/))) {
+              closeList();
+              parts.push('<h3 class="sc-md-h">' + applyInlineBold(m[1]) + '</h3>');
+            } else if ((m = tr.match(/^\*\*(###\s+.+)\*\*$/))) {
+              closeList();
+              var h4 = m[1].replace(/^###\s+/, '');
+              parts.push('<h4 class="sc-md-h sc-md-h--sub">' + applyInlineBold(h4) + '</h4>');
+            } else if ((m = tr.match(/^###\s+(.+)$/))) {
+              closeList();
+              parts.push('<h4 class="sc-md-h sc-md-h--sub">' + applyInlineBold(m[1]) + '</h4>');
+            } else if ((m = tr.match(/^-\s+(.+)$/))) {
+              if (!listOpen) {
+                parts.push('<ul class="sc-md-ul">');
+                listOpen = true;
+              }
+              parts.push('<li>' + applyInlineBold(m[1]) + '</li>');
+            } else {
+              closeList();
+              var buf = [tr];
+              while (i + 1 < lines.length) {
+                var nx = lines[i + 1].trim();
+                if (!nx) break;
+                if (
+                  /^##\s+/.test(nx) ||
+                  /^###\s+/.test(nx) ||
+                  /^\*\*##/.test(nx) ||
+                  /^\*\*###/.test(nx) ||
+                  /^-\s+/.test(nx)
+                ) {
+                  break;
+                }
+                i++;
+                buf.push(lines[i].trim());
+              }
+              parts.push('<p class="sc-md-p">' + applyInlineBold(buf.join('<br>')) + '</p>');
+            }
+          }
+          closeList();
+          return parts.join('');
+        }
+
+        function addMsg(text, role) {
+          var el = document.createElement('div');
+          el.className = 'sc-msg ' + role;
+          if (role === 'bot') {
+            el.classList.add('sc-msg--md');
+            el.innerHTML = socialMarkdownToHtml(text);
+          } else {
+            el.textContent = text;
+          }
+          msgs.appendChild(el);
+          msgs.scrollTop = msgs.scrollHeight;
+          return el;
+        }
+
+        function handleWsMessage(msg) {
+          if (msg.type === 'typing') {
+            if (msg.show) {
+              if (!wsTypingEl) wsTypingEl = addMsg('…', 'typing');
+            } else {
+              if (wsTypingEl && wsTypingEl.parentNode) wsTypingEl.remove();
+              wsTypingEl = null;
+            }
+            return;
+          }
+          if (msg.type === 'session_summary') return;
+          if (msg.type === 'assistant_message') {
+            if (msg.showInChat !== false) addMsg(String(msg.text || ''), 'bot');
+            return;
+          }
+          if (msg.type === 'error') addMsg('⚠️ ' + String(msg.message || 'Error'), 'bot');
+        }
+
+        async function sendMessage() {
+          var text = input.value.trim();
+          if (!text) return;
+          addMsg(text, 'user');
+          input.value = '';
+          sendBtn.disabled = true;
+          try {
+            await window.ReVoiceClient.connectSessionWebSocket();
+            await window.ReVoiceClient.sendChatMessage(text, sessionId);
+          } catch (err) {
+            addMsg('⚠️ ' + (err && err.message ? err.message : String(err)), 'bot');
+          } finally {
+            sendBtn.disabled = false;
+          }
+        }
+
+        chatBtn.addEventListener('click', function () {
+          chatPanel.classList.toggle('hidden');
+        });
+        chatClose.addEventListener('click', function () {
+          chatPanel.classList.add('hidden');
+        });
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+
+        if (window.ReVoiceClient) {
+          window.ReVoiceClient.init({
+            sessionId: sessionId,
+            n8nChatKind: 'kb',
+            micBtn: micBtn,
+            addMsg: addMsg,
+            handleWsMessage: handleWsMessage,
+          });
+        }
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var viewDash = document.getElementById('view-dashboard');
+        var viewSocial = document.getElementById('view-social');
+        var viewInt = document.getElementById('view-integration');
+        var viewCalls = document.getElementById('view-calls');
+        var navBtns = document.querySelectorAll('.site-nav__btn');
+        var brandHome = document.getElementById('brand-home');
+
+        window.__scLeadRows = [];
+        window.__scSelectedLead = null;
+        window.__scVapiContext = '';
+
+        function closeModal() {
+          var m = document.getElementById('call-modal');
+          if (!m) return;
+          m.hidden = true;
+          document.body.style.overflow = '';
+        }
+
+        function openModal() {
+          var m = document.getElementById('call-modal');
+          if (!m) return;
+          m.hidden = false;
+          document.body.style.overflow = 'hidden';
+          document.getElementById('vapi-name').focus();
+        }
+
+        function splitName(full) {
+          var p = String(full || '')
+            .trim()
+            .split(/\s+/);
+          if (!p.length || !p[0]) return { first: '', last: '' };
+          if (p.length === 1) return { first: p[0], last: '' };
+          return { first: p[0], last: p.slice(1).join(' ') };
+        }
+
+        function voiceOpeningFromRow(row) {
+          var nm = String(row.name || 'there').trim() || 'there';
+          var plat = String(row.platform || 'social').trim();
+          var proj = String(row.project_type || row.project || 'your request').trim();
+          return (
+            'Hi ' +
+            nm.split(/\s+/)[0] +
+            " — thanks for reaching out from " +
+            plat +
+            '. I have notes on ' +
+            proj +
+            '. What should we focus on first?'
+          );
+        }
+
+        function relationshipBlock(row) {
+          var parts = [];
+          if (row.lead_id) parts.push('Lead id: ' + row.lead_id);
+          if (row.sender_id) parts.push('Sender id: ' + row.sender_id);
+          if (row.platform) parts.push('Platform: ' + row.platform);
+          if (row.lead_type) parts.push('Lead type: ' + row.lead_type);
+          if (row.project_type) parts.push('Project: ' + row.project_type);
+          if (row.timeline) parts.push('Timeline: ' + row.timeline);
+          if (row.budget) parts.push('Budget: ' + row.budget);
+          if (row.status) parts.push('Status: ' + row.status);
+          if (row.summary) parts.push('Summary: ' + String(row.summary).slice(0, 1200));
+          if (row.conversation) parts.push('Conversation:\n' + String(row.conversation).slice(0, 3500));
+          if (row.last_user_message) parts.push('Last message: ' + String(row.last_user_message).slice(0, 600));
+          return parts.join('\n');
+        }
+
+        function applyLeadSelection(row) {
+          window.__scSelectedLead = row;
+          var sp = splitName(row.name);
+          var conv = String(row.conversation || '').slice(0, 4000);
+          var summary =
+            String(row.summary || '').slice(0, 2000) +
+            (row.sender_id ? '\nSender id: ' + row.sender_id : '') +
+            (conv ? '\n\nConversation (excerpt):\n' + conv : '');
+          summary = summary.slice(0, 3500);
+          var agentBits = [
+            row.sender_id ? 'Sender id: ' + row.sender_id : '',
+            row.platform ? 'Platform: ' + row.platform : '',
+            row.project_type ? 'Project type: ' + row.project_type : '',
+            row.platform_needed ? 'Platform needed: ' + row.platform_needed : '',
+            row.timeline ? 'Timeline: ' + row.timeline : '',
+            row.budget ? 'Budget: ' + row.budget : '',
+            row.status ? 'Pipeline status: ' + row.status : '',
+          ]
+            .filter(Boolean)
+            .join('\n');
+
+          if (window.ReVoiceClient && window.ReVoiceClient.setCrmSessionExtras) {
+            window.ReVoiceClient.setCrmSessionExtras({
+              voiceOpeningGreeting: voiceOpeningFromRow(row),
+              crmContact: {
+                contactId: String(row.lead_id || ''),
+                firstName: sp.first,
+                lastName: sp.last,
+                contactName: String(row.name || '').trim(),
+                phone: '',
+                email: '',
+                relationshipType: String(row.lead_type || 'Social lead'),
+                notesSummary: summary,
+                agentNotes: agentBits.slice(0, 800),
+              },
+            });
+            if (window.ReVoiceClient.pushSessionUpdate) window.ReVoiceClient.pushSessionUpdate();
+          }
+
+          var label = document.getElementById('social-selected-label');
+          if (label) label.textContent = 'Selected: ' + (row.name || row.lead_id || 'Lead') + ' — voice uses this context.';
+        }
+
+        function clearLeadSelection() {
+          window.__scSelectedLead = null;
+          window.__scVapiContext = '';
+          if (window.ReVoiceClient && window.ReVoiceClient.clearCrmSessionExtras) {
+            window.ReVoiceClient.clearCrmSessionExtras();
+          }
+          var label = document.getElementById('social-selected-label');
+          if (label) label.textContent = 'Select a row for CRM context (voice + Vapi metadata).';
+        }
+
+        function showView(name) {
+          document.body.setAttribute('data-site-view', name);
+          closeModal();
+          if (name !== 'social') clearLeadSelection();
+
+          var isDash = name === 'dashboard';
+          var isSoc = name === 'social';
+          var isInt = name === 'integration';
+          var isCalls = name === 'calls';
+          viewDash.hidden = !isDash;
+          viewSocial.hidden = !isSoc;
+          viewInt.hidden = !isInt;
+          viewCalls.hidden = !isCalls;
+          navBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-view') === name);
+          });
+          if (isSoc) loadSocialLeads();
+          if (isCalls) loadVapiCalls();
+        }
+
+        navBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            showView(btn.getAttribute('data-view'));
+          });
+        });
+        brandHome.addEventListener('click', function (e) {
+          e.preventDefault();
+          showView('dashboard');
+        });
+
+        function oneLinePreview(text, maxLen) {
+          var s = String(text || '').replace(/\s+/g, ' ').trim();
+          if (!s) return '—';
+          return s.length > maxLen ? s.slice(0, maxLen) + '…' : s;
+        }
+
+        function tdHoverLong(fullRaw, previewLen, extraClass) {
+          var full = String(fullRaw == null ? '' : fullRaw).replace(/\r\n/g, '\n');
+          var d = document.createElement('td');
+          d.className = 'leads-notes-cell' + (extraClass ? ' ' + extraClass : '');
+          if (!full.trim()) {
+            d.textContent = '—';
+            return d;
+          }
+          d.className += ' leads-cell-hover';
+          d.textContent = oneLinePreview(full, previewLen);
+          d._hoverFull = full;
+          d.setAttribute('title', full.length <= 8000 ? full : full.slice(0, 8000) + '…');
+          return d;
+        }
+
+        function wireLeadsHoverPopover() {
+          var pop = document.getElementById('leads-hover-popover');
+          var table = document.getElementById('social-table');
+          if (!pop || !table || table.dataset.hoverWired === '1') return;
+          var hideT;
+          function hidePop() {
+            hideT = setTimeout(function () {
+              pop.hidden = true;
+              pop.textContent = '';
+            }, 160);
+          }
+          function showPop(td) {
+            clearTimeout(hideT);
+            var full = td._hoverFull;
+            if (full == null || String(full).trim() === '') {
+              pop.hidden = true;
+              return;
+            }
+            pop.textContent = full;
+            pop.hidden = false;
+            var r = td.getBoundingClientRect();
+            var pw = Math.min(560, window.innerWidth - 16);
+            var left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8));
+            var top = r.bottom + 6;
+            pop.style.width = pw + 'px';
+            pop.style.left = left + 'px';
+            pop.style.top = top + 'px';
+            requestAnimationFrame(function () {
+              var ph = pop.getBoundingClientRect().height;
+              if (top + ph > window.innerHeight - 8) {
+                pop.style.top = Math.max(8, r.top - ph - 6) + 'px';
+              }
+            });
+          }
+          table.addEventListener(
+            'mouseover',
+            function (ev) {
+              var el = ev.target;
+              var td = el.closest ? el.closest('td.leads-cell-hover') : null;
+              if (!td || !table.contains(td)) return;
+              showPop(td);
+            },
+            true,
+          );
+          table.addEventListener(
+            'mouseout',
+            function (ev) {
+              var el = ev.target;
+              var td = el.closest ? el.closest('td.leads-cell-hover') : null;
+              if (!td || !table.contains(td)) return;
+              var rel = ev.relatedTarget;
+              if (rel && (table.contains(rel) || pop.contains(rel))) return;
+              hidePop();
+            },
+            true,
+          );
+          pop.addEventListener('mouseenter', function () {
+            clearTimeout(hideT);
+          });
+          pop.addEventListener('mouseleave', hidePop);
+          table.dataset.hoverWired = '1';
+        }
+
+        function loadSocialLeads() {
+          var tbody = document.getElementById('social-tbody');
+          var st = document.getElementById('social-status');
+          if (!tbody) return;
+          st.textContent = 'Loading…';
+          st.classList.remove('history-status--error');
+          fetch('/api/social-leads?limit=800')
+            .then(function (r) {
+              return r.json().then(function (j) {
+                return { ok: r.ok, j: j };
+              });
+            })
+            .then(function (x) {
+              if (!x.ok) throw new Error((x.j && x.j.error) || 'Failed');
+              window.__scLeadRows = x.j.rows || [];
+              st.textContent = (x.j.count || 0) + ' rows · ' + (x.j.source || '');
+              tbody.innerHTML = '';
+              window.__scLeadRows.forEach(function (row, idx) {
+                var tr = document.createElement('tr');
+                tr.dataset.idx = String(idx);
+                function tdPlain(text, cls) {
+                  var d = document.createElement('td');
+                  if (cls) d.className = cls;
+                  var t = String(text || '');
+                  d.textContent = t || '—';
+                  if (t) {
+                    d.className = (d.className ? d.className + ' ' : '') + 'leads-cell-hover';
+                    d._hoverFull = t;
+                    d.setAttribute('title', t.length > 8000 ? t.slice(0, 8000) + '…' : t);
+                  }
+                  return d;
+                }
+                var plat = document.createElement('td');
+                var pill = document.createElement('span');
+                pill.className = 'platform-pill';
+                pill.textContent = String(row.platform || '—');
+                plat.appendChild(pill);
+                tr.appendChild(plat);
+                tr.appendChild(tdPlain(row.name));
+                tr.appendChild(tdPlain(row.sender_id));
+                tr.appendChild(tdPlain(row.lead_type));
+                tr.appendChild(tdPlain(row.project_type));
+                tr.appendChild(tdPlain(row.status));
+                tr.appendChild(tdHoverLong(row.summary, 100, ''));
+                tr.appendChild(tdHoverLong(row.conversation, 80, 'leads-cell--conversation'));
+                tbody.appendChild(tr);
+              });
+              wireLeadsHoverPopover();
+            })
+            .catch(function (e) {
+              st.textContent = e.message || 'Error';
+              st.classList.add('history-status--error');
+              tbody.innerHTML = '';
+            });
+        }
+
+        document.getElementById('social-tbody').addEventListener('click', function (ev) {
+          var tr = ev.target.closest('tr');
+          if (!tr || !tr.parentNode) return;
+          var idx = parseInt(tr.getAttribute('data-idx'), 10);
+          var row = window.__scLeadRows[idx];
+          if (!row) return;
+          document.querySelectorAll('#social-tbody tr.is-selected').forEach(function (r) {
+            r.classList.remove('is-selected');
+          });
+          tr.classList.add('is-selected');
+          applyLeadSelection(row);
+        });
+
+        document.getElementById('social-refresh').addEventListener('click', loadSocialLeads);
+
+        function prepVapiModalFromLead() {
+          var row = window.__scSelectedLead;
+          window.__scVapiContext = row ? relationshipBlock(row) : '';
+          if (!row) return;
+          var sp = splitName(row.name);
+          document.getElementById('vapi-name').value = String(row.name || '').trim() || 'Lead';
+          document.getElementById('vapi-phone').value = '';
+          document.getElementById('vapi-email').value = '';
+        }
+
+        document.getElementById('dash-call-open').addEventListener('click', function () {
+          window.__scVapiContext = '';
+          window.__scSelectedLead = null;
+          openModal();
+        });
+        document.getElementById('social-call-open').addEventListener('click', function () {
+          if (!window.__scSelectedLead) {
+            document.getElementById('social-status').textContent = 'Select a row first.';
+            return;
+          }
+          prepVapiModalFromLead();
+          openModal();
+        });
+
+        document.getElementById('call-modal-backdrop').addEventListener('click', closeModal);
+        document.getElementById('call-modal-x').addEventListener('click', closeModal);
+
+        document.getElementById('vapi-form').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nameVal = document.getElementById('vapi-name').value.trim();
+          var phoneVal = document.getElementById('vapi-phone').value.trim();
+          var emailVal = document.getElementById('vapi-email').value.trim();
+          var statusEl = document.getElementById('vapi-form-status');
+          var submitBtn = document.getElementById('vapi-submit');
+          if (!nameVal || !phoneVal || !emailVal) {
+            statusEl.textContent = 'Name, phone, and email are required.';
+            return;
+          }
+          submitBtn.disabled = true;
+          statusEl.textContent = 'Starting…';
+          fetch('/api/vapi/outbound', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: nameVal,
+              phone: phoneVal,
+              email: emailVal,
+              relationshipContext: window.__scVapiContext || '',
+            }),
+          })
+            .then(function (r) {
+              return r.json().then(function (j) {
+                return { r: r, j: j };
+              });
+            })
+            .then(function (x) {
+              if (!x.r.ok) throw new Error(x.j.error || JSON.stringify(x.j).slice(0, 200));
+              statusEl.textContent = 'Queued. Check Call history.';
+              closeModal();
+            })
+            .catch(function (e) {
+              statusEl.textContent = e.message || 'Failed';
+            })
+            .finally(function () {
+              submitBtn.disabled = false;
+            });
+        });
+
+        function loadVapiCalls() {
+          var list = document.getElementById('vapi-list');
+          var st = document.getElementById('vapi-status');
+          st.textContent = 'Loading…';
+          fetch('/api/vapi/calls')
+            .then(function (r) {
+              return r.json();
+            })
+            .then(function (data) {
+              var rows = data.calls || data || [];
+              if (!Array.isArray(rows)) rows = [];
+              st.textContent = rows.length ? rows.length + ' call(s)' : 'No calls';
+              list.innerHTML = '';
+              if (!rows.length) {
+                list.innerHTML = '<p class="history-empty">No calls yet.</p>';
+                return;
+              }
+              rows.slice(0, 40).forEach(function (c) {
+                var card = document.createElement('div');
+                card.className = 'vapi-call-card';
+                var t = document.createElement('p');
+                t.className = 'vapi-call-card__name';
+                t.textContent = (c.customer && c.customer.number) || c.id || 'Call';
+                var kv = document.createElement('p');
+                kv.className = 'vapi-call-card__kv';
+                kv.textContent = 'Status: ' + (c.status || '—') + ' · id: ' + (c.id || '—');
+                card.appendChild(t);
+                card.appendChild(kv);
+                list.appendChild(card);
+              });
+            })
+            .catch(function (e) {
+              st.textContent = e.message || 'Could not load';
+              list.innerHTML = '<p class="history-empty">Check VAPI_* in .env</p>';
+            });
+        }
+
+        document.getElementById('vapi-refresh').addEventListener('click', loadVapiCalls);
+      })();
+    </script>
+  </body>
+</html>

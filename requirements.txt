@@ -1,0 +1,2 @@
+# Installs this folder as a package (deps come from pyproject.toml).
+-e .

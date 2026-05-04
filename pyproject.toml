@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "social-lead-standalone"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Social Lead Console + shared app (FastAPI, voice, n8n)"
+dependencies = [
+  "python-dotenv>=1.0.0",
+  "requests>=2.31.0",
+  "fastapi>=0.110.0",
+  "uvicorn[standard]>=0.27.0",
+  "jinja2>=3.1.0",
+  "httpx>=0.27.0",
+  "websockets>=12.0",
+  "gunicorn>=22.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "social_console*"]
+
+[tool.setuptools.package-data]
+social_console = ["static/**/*", "data/**/*"]

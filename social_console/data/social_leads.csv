@@ -1,0 +1,3 @@
+lead_id,platform,sender_id,name,profile_pic,lead_type,project_type,platform_needed,timeline,budget,summary,conversation,last_user_message,last_bot_reply,message_count,first_seen,last_seen,status
+demo_console_1,instagram,demo_sender_1,Alex Rivera,,Interested Lead,Mobile App,iOS,Unknown,Unknown,"Demo row: replace this file or use Google Sheet export. User asked about app timeline.",,Looking for iOS developer,,1,2026-05-01T10:00:00.000Z,2026-05-01T10:05:00.000Z,New
+demo_console_2,facebook,demo_sender_2,Sam Lee,,Follow Up,Website,Web,2 weeks,5000,"Demo row: social pipeline feeds this table when CSV updates.",,Need landing page,,1,2026-05-01T11:00:00.000Z,2026-05-01T11:02:00.000Z,Follow Up
