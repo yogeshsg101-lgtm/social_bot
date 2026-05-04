@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/styles.css?v=3" />
+    <link rel="stylesheet" href="/static/css/styles.css?v=8" />
   </head>
   <body data-site-view="dashboard">
     <header class="site-header">
@@ -20,29 +20,155 @@
           </span>
         </a>
         <nav class="site-nav" aria-label="Main">
-          <button type="button" class="site-nav__btn is-active" data-view="dashboard">Dashboard</button>
-          <button type="button" class="site-nav__btn" data-view="social">Social leads</button>
-          <button type="button" class="site-nav__btn" data-view="integration">Integration</button>
-          <button type="button" class="site-nav__btn" data-view="calls">Call history</button>
+          <button type="button" class="site-nav__btn is-active" data-view="dashboard" id="nav-dashboard">Dashboard</button>
+          <div class="site-nav__dropdown" id="nav-leads-dropdown">
+            <button
+              type="button"
+              class="site-nav__btn site-nav__btn--dropdown"
+              id="nav-leads-trigger"
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-controls="nav-leads-menu"
+            >
+              All leads
+              <span class="site-nav__caret" aria-hidden="true"></span>
+            </button>
+            <div class="site-nav__menu" id="nav-leads-menu" role="menu" hidden>
+              <button type="button" class="site-nav__sub" role="menuitem" data-view="social" data-leads-filter="all">All leads</button>
+              <button type="button" class="site-nav__sub" role="menuitem" data-view="social" data-leads-filter="voice">Voice bot leads</button>
+              <button type="button" class="site-nav__sub" role="menuitem" data-view="social" data-leads-filter="ai_call">AI calling leads</button>
+              <button type="button" class="site-nav__sub" role="menuitem" data-view="social" data-leads-filter="facebook">Facebook leads</button>
+              <button type="button" class="site-nav__sub" role="menuitem" data-view="social" data-leads-filter="instagram">Instagram leads</button>
+            </div>
+          </div>
+          <button type="button" class="site-nav__btn" data-view="integration" id="nav-integration">Integration</button>
+          <button type="button" class="site-nav__btn" data-view="calls" id="nav-calls">Call history</button>
         </nav>
       </div>
     </header>
 
     <main class="shell">
-      <div id="view-dashboard" class="view-panel">
-        <aside class="dashboard-call-spot" aria-label="Outbound call">
-          <div class="dashboard-call-card">
-            <p class="dashboard-call-card__eyebrow">Phone</p>
-            <p class="dashboard-call-card__title">Place a call</p>
-            <p class="dashboard-call-card__hint">Uses Vapi from your server <code>.env</code>. Optional: select a social lead first for context.</p>
-            <button type="button" class="dashboard-call-card__btn" id="dash-call-open" aria-haspopup="dialog" aria-controls="call-modal">
-              Start call
-            </button>
+      <div id="view-dashboard" class="view-panel dashboard-page">
+        <div class="dashboard-layout">
+          <div class="dashboard-main">
+            <section class="cepoch-hero" aria-labelledby="cepoch-hero-title">
+            <p class="cepoch-hero__eyebrow">Cepoch · North American AI &amp; software services</p>
+            <h1 id="cepoch-hero-title" class="cepoch-hero__title">
+              <span class="cepoch-hero__title-line">AI Solutions</span>
+              <span class="cepoch-hero__title-line cepoch-hero__title--accent">Driving Your Business</span>
+              <span class="cepoch-hero__title-line">Success</span>
+            </h1>
+            <p class="cepoch-hero__lead">
+              Cepoch is a North American AI and software services firm with over 20 years of experience, delivering intelligent
+              solutions and building lasting partnerships across <strong>300+ projects</strong> and <strong>100+ clients</strong>.
+            </p>
+            <div class="cepoch-hero__actions">
+              <a class="cepoch-btn cepoch-btn--primary" href="https://cepoch.com" target="_blank" rel="noopener noreferrer">Schedule a Call</a>
+              <a class="cepoch-btn cepoch-btn--ghost" href="tel:+13129006108">312-900-6108</a>
+              <a class="cepoch-link" href="https://cepoch.com" target="_blank" rel="noopener noreferrer">See how we work →</a>
+            </div>
+          </section>
+
+          <section class="cepoch-block" aria-labelledby="cepoch-why-title">
+            <h2 id="cepoch-why-title" class="cepoch-block__title">Why clients choose <span class="cepoch-block__brand">Cepoch</span></h2>
+            <p class="cepoch-block__sub">A delivery model built on trust, clarity, and measurable impact.</p>
+            <ul class="cepoch-pillars">
+              <li class="cepoch-pillar">
+                <span class="cepoch-pillar__name">AI Solutions</span>
+                <span class="cepoch-pillar__desc">Intelligent automation and decision support tailored to your stack.</span>
+              </li>
+              <li class="cepoch-pillar">
+                <span class="cepoch-pillar__name">Reliable Service</span>
+                <span class="cepoch-pillar__desc">Engineering discipline you can plan releases around.</span>
+              </li>
+              <li class="cepoch-pillar">
+                <span class="cepoch-pillar__name">Cost Transparency</span>
+                <span class="cepoch-pillar__desc">Clear scopes, estimates, and delivery checkpoints.</span>
+              </li>
+              <li class="cepoch-pillar">
+                <span class="cepoch-pillar__name">Rapid Delivery</span>
+                <span class="cepoch-pillar__desc">Ship value early with CI/CD and iterative milestones.</span>
+              </li>
+              <li class="cepoch-pillar">
+                <span class="cepoch-pillar__name">North America–based</span>
+                <span class="cepoch-pillar__desc">Time-zone aligned teams for enterprise collaboration.</span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="cepoch-block cepoch-block--cream" aria-labelledby="cepoch-pillars-title">
+            <h2 id="cepoch-pillars-title" class="cepoch-block__title">Core Service <span class="cepoch-block__brand">Pillars</span></h2>
+            <p class="cepoch-block__sub">A focused set of capabilities built to modernize, secure, and scale your business.</p>
+            <div class="cepoch-services">
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">AI Solutions</h3>
+                <p class="cepoch-svc__text">Production-ready AI that automates workflows and improves decisions.</p>
+              </article>
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">Data Engineering &amp; Business Intelligence</h3>
+                <p class="cepoch-svc__text">Transform data into clear insights with modern BI solutions.</p>
+              </article>
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">Mobile Apps</h3>
+                <p class="cepoch-svc__text">High-performance iOS, Android, and cross-platform apps built for scale.</p>
+              </article>
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">Web Apps</h3>
+                <p class="cepoch-svc__text">Fast, scalable web applications optimized for performance and usability.</p>
+              </article>
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">Salesforce</h3>
+                <p class="cepoch-svc__text">End-to-end Salesforce customization, automation, and integrations.</p>
+              </article>
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">Cybersecurity</h3>
+                <p class="cepoch-svc__text">Security built into applications, cloud, and workflows.</p>
+              </article>
+              <article class="cepoch-svc">
+                <h3 class="cepoch-svc__title">Cloud &amp; DevOps</h3>
+                <p class="cepoch-svc__text">Cloud-native infrastructure with CI/CD automation and scalability.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="cepoch-cta" aria-label="Call to action">
+            <p class="cepoch-cta__text">Ready to see how we can deliver the same outcomes for your team?</p>
+            <a class="cepoch-btn cepoch-btn--primary cepoch-btn--wide" href="https://cepoch.com" target="_blank" rel="noopener noreferrer">Let’s build together</a>
+            <p class="cepoch-cta__fineprint">
+              Context summarized from public pages at <a href="https://cepoch.com" target="_blank" rel="noopener noreferrer">cepoch.com</a>.
+            </p>
+          </section>
           </div>
-        </aside>
-        <section class="hero">
-          <h1>Cepoch</h1>
-        </section>
+
+          <aside class="dashboard-rail" aria-label="Actions and tips">
+            <div class="dashboard-call-card dashboard-call-card--rail">
+              <p class="dashboard-call-card__eyebrow">Phone</p>
+              <p class="dashboard-call-card__title">Place a call</p>
+              <button type="button" class="dashboard-call-card__btn" id="dash-call-open" aria-haspopup="dialog" aria-controls="call-modal">
+                Start call
+              </button>
+            </div>
+            <div class="dashboard-rail-card">
+              <p class="dashboard-rail-card__eyebrow">Cepoch</p>
+              <p class="dashboard-rail-card__title">Our Services</p>
+              <ul class="dashboard-rail-card__list dashboard-rail-card__list--services">
+                <li>AI Solutions</li>
+                <li>Data Engineering &amp; Business Intelligence</li>
+                <li>Mobile Apps</li>
+                <li>Web Apps</li>
+                <li>Salesforce</li>
+                <li>Cybersecurity</li>
+                <li>Cloud &amp; DevOps</li>
+              </ul>
+            </div>
+            <div class="dashboard-rail-card dashboard-rail-card--muted">
+              <p class="dashboard-rail-card__eyebrow">External</p>
+              <p class="dashboard-rail-card__title">Cepoch</p>
+              <p class="dashboard-rail-card__text">Services, portfolio, and contact live on the main site.</p>
+              <a class="dashboard-rail-card__link" href="https://cepoch.com" target="_blank" rel="noopener noreferrer">cepoch.com →</a>
+            </div>
+          </aside>
+        </div>
       </div>
 
       <div id="view-social" class="view-panel" hidden>
@@ -50,12 +176,12 @@
           <div class="dashboard-call-card">
             <p class="dashboard-call-card__eyebrow">Selected lead</p>
             <p class="dashboard-call-card__title">Outbound call</p>
-            <p id="social-selected-label" class="dashboard-call-card__hint">Select a row for CRM context (voice + Vapi metadata).</p>
+            <p id="social-selected-label" class="dashboard-call-card__hint">Select a row for CRM context.</p>
             <button type="button" class="dashboard-call-card__btn" id="social-call-open" aria-controls="call-modal">Start call</button>
           </div>
         </aside>
         <section class="hero">
-          <h1>Social leads</h1>
+          <h1 id="social-leads-heading">All leads</h1>
           <div class="leads-toolbar">
             <button type="button" class="btn-secondary" id="social-refresh">Refresh</button>
             <p id="social-status" class="leads-status" role="status"></p>
@@ -79,6 +205,7 @@
               </table>
             </div>
           </div>
+          <div id="leads-hover-popover" class="leads-hover-popover" hidden role="tooltip"></div>
         </section>
       </div>
 
@@ -194,8 +321,6 @@
         </button>
       </div>
     </div>
-
-    <div id="leads-hover-popover" class="leads-hover-popover" hidden role="tooltip"></div>
 
     <script src="/static/js/voice-client.js?v=1"></script>
     <script>
@@ -370,12 +495,155 @@
         var viewSocial = document.getElementById('view-social');
         var viewInt = document.getElementById('view-integration');
         var viewCalls = document.getElementById('view-calls');
-        var navBtns = document.querySelectorAll('.site-nav__btn');
+        var navTopBtns = document.querySelectorAll('.site-nav > button.site-nav__btn[data-view]');
+        var navLeadsTrigger = document.getElementById('nav-leads-trigger');
+        var navLeadsMenu = document.getElementById('nav-leads-menu');
+        var navLeadsSubs = document.querySelectorAll('#nav-leads-menu .site-nav__sub');
         var brandHome = document.getElementById('brand-home');
 
-        window.__scLeadRows = [];
+        window.__scLeadRowsAll = [];
+        window.__scLeadsFilter = 'all';
+        window.__scLeadsFetched = false;
         window.__scSelectedLead = null;
         window.__scVapiContext = '';
+
+        var LEAD_FILTER_LABELS = {
+          all: 'All leads',
+          voice: 'Voice bot leads',
+          ai_call: 'AI calling leads',
+          facebook: 'Facebook leads',
+          instagram: 'Instagram leads',
+        };
+
+        function normPlat(p) {
+          return String(p == null ? '' : p)
+            .trim()
+            .toLowerCase();
+        }
+
+        function filterLeadRows(rows, key) {
+          var k = key || 'all';
+          if (!rows || !rows.length) return [];
+          if (k === 'all') return rows.slice();
+          if (k === 'facebook') return rows.filter(function (r) { return normPlat(r.platform) === 'facebook'; });
+          if (k === 'instagram') return rows.filter(function (r) { return normPlat(r.platform) === 'instagram'; });
+          if (k === 'voice') {
+            return rows.filter(function (r) {
+              var blob = (
+                String(r.lead_type || '') +
+                ' ' +
+                String(r.summary || '') +
+                ' ' +
+                String(r.conversation || '') +
+                ' ' +
+                String(r.last_user_message || '')
+              ).toLowerCase();
+              return /\b(voice|chat ?bot|bot chat|webchat|messenger)\b/.test(blob);
+            });
+          }
+          if (k === 'ai_call') {
+            return rows.filter(function (r) {
+              var blob = (
+                String(r.lead_type || '') +
+                ' ' +
+                String(r.summary || '') +
+                ' ' +
+                String(r.status || '') +
+                ' ' +
+                String(r.conversation || '')
+              ).toLowerCase();
+              return /\b(vapi|outbound|phone|calling|ai[- ]?call|dial)\b/.test(blob);
+            });
+          }
+          return rows.slice();
+        }
+
+        function hideLeadsHoverPopover() {
+          var pop = document.getElementById('leads-hover-popover');
+          if (!pop) return;
+          pop.hidden = true;
+          pop.textContent = '';
+        }
+
+        function closeLeadsMenu() {
+          if (navLeadsMenu) navLeadsMenu.hidden = true;
+          if (navLeadsTrigger) navLeadsTrigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleLeadsMenu() {
+          if (!navLeadsMenu || !navLeadsTrigger) return;
+          var open = navLeadsMenu.hidden;
+          navLeadsMenu.hidden = !open;
+          navLeadsTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function updateLeadsHeading() {
+          var h = document.getElementById('social-leads-heading');
+          if (!h) return;
+          var fk = window.__scLeadsFilter || 'all';
+          h.textContent = LEAD_FILTER_LABELS[fk] || LEAD_FILTER_LABELS.all;
+        }
+
+        function updateNavActive(viewName) {
+          navTopBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-view') === viewName);
+          });
+          var isSoc = viewName === 'social';
+          if (navLeadsTrigger) navLeadsTrigger.classList.toggle('is-active', isSoc);
+          var fk = window.__scLeadsFilter || 'all';
+          navLeadsSubs.forEach(function (s) {
+            s.classList.toggle('is-active', isSoc && s.getAttribute('data-leads-filter') === fk);
+          });
+        }
+
+        function renderLeadsTable() {
+          var tbody = document.getElementById('social-tbody');
+          var table = document.getElementById('social-table');
+          if (!tbody) return;
+          var all = window.__scLeadRowsAll || [];
+          var filtered = filterLeadRows(all, window.__scLeadsFilter || 'all');
+          var selected = window.__scSelectedLead;
+          if (selected && !filtered.some(function (r) { return r === selected; })) {
+            clearLeadSelection();
+            selected = null;
+          }
+          tbody.innerHTML = '';
+          filtered.forEach(function (row) {
+            var origIdx = all.indexOf(row);
+            if (origIdx < 0) return;
+            var tr = document.createElement('tr');
+            tr.dataset.origIdx = String(origIdx);
+            if (selected && selected === row) tr.classList.add('is-selected');
+            function tdPlain(text, cls) {
+              var d = document.createElement('td');
+              if (cls) d.className = cls;
+              var t = String(text || '');
+              d.textContent = t || '—';
+              if (t) {
+                d.className = (d.className ? d.className + ' ' : '') + 'leads-cell-hover';
+                d._hoverFull = t;
+                d.setAttribute('title', t.length > 8000 ? t.slice(0, 8000) + '…' : t);
+              }
+              return d;
+            }
+            var plat = document.createElement('td');
+            var pill = document.createElement('span');
+            pill.className = 'platform-pill';
+            pill.textContent = String(row.platform || '—');
+            plat.appendChild(pill);
+            tr.appendChild(plat);
+            tr.appendChild(tdPlain(row.name));
+            tr.appendChild(tdPlain(row.sender_id));
+            tr.appendChild(tdPlain(row.lead_type));
+            tr.appendChild(tdPlain(row.project_type));
+            tr.appendChild(tdPlain(row.status));
+            tr.appendChild(tdHoverLong(row.summary, 100, ''));
+            tr.appendChild(tdHoverLong(row.conversation, 80, 'leads-cell--conversation'));
+            tbody.appendChild(tr);
+          });
+          updateLeadsHeading();
+          if (table) wireLeadsHoverPopover();
+        }
 
         function closeModal() {
           var m = document.getElementById('call-modal');
@@ -482,13 +750,17 @@
             window.ReVoiceClient.clearCrmSessionExtras();
           }
           var label = document.getElementById('social-selected-label');
-          if (label) label.textContent = 'Select a row for CRM context (voice + Vapi metadata).';
+          if (label) label.textContent = 'Select a row for CRM context.';
         }
 
         function showView(name) {
           document.body.setAttribute('data-site-view', name);
+          hideLeadsHoverPopover();
           closeModal();
-          if (name !== 'social') clearLeadSelection();
+          if (name !== 'social') {
+            clearLeadSelection();
+            closeLeadsMenu();
+          }
 
           var isDash = name === 'dashboard';
           var isSoc = name === 'social';
@@ -498,20 +770,45 @@
           viewSocial.hidden = !isSoc;
           viewInt.hidden = !isInt;
           viewCalls.hidden = !isCalls;
-          navBtns.forEach(function (b) {
-            b.classList.toggle('is-active', b.getAttribute('data-view') === name);
-          });
-          if (isSoc) loadSocialLeads();
+          updateNavActive(name);
+          if (isSoc) {
+            if (!window.__scLeadsFetched) loadSocialLeads();
+            else renderLeadsTable();
+          }
           if (isCalls) loadVapiCalls();
         }
 
-        navBtns.forEach(function (btn) {
+        navTopBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
             showView(btn.getAttribute('data-view'));
           });
         });
+        if (navLeadsTrigger) {
+          navLeadsTrigger.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            toggleLeadsMenu();
+          });
+        }
+        navLeadsSubs.forEach(function (sub) {
+          sub.addEventListener('click', function () {
+            window.__scLeadsFilter = sub.getAttribute('data-leads-filter') || 'all';
+            closeLeadsMenu();
+            showView('social');
+          });
+        });
+        document.addEventListener('click', function (ev) {
+          var dd = document.getElementById('nav-leads-dropdown');
+          if (dd && !dd.contains(ev.target)) closeLeadsMenu();
+          var link = ev.target.closest('[data-view-link]');
+          if (!link) return;
+          ev.preventDefault();
+          closeLeadsMenu();
+          var v = link.getAttribute('data-view-link');
+          if (v) showView(v);
+        });
         brandHome.addEventListener('click', function (e) {
           e.preventDefault();
+          closeLeadsMenu();
           showView('dashboard');
         });
 
@@ -549,6 +846,10 @@
           }
           function showPop(td) {
             clearTimeout(hideT);
+            if (!viewSocial || viewSocial.hidden) {
+              pop.hidden = true;
+              return;
+            }
             var full = td._hoverFull;
             if (full == null || String(full).trim() === '') {
               pop.hidden = true;
@@ -573,6 +874,7 @@
           table.addEventListener(
             'mouseover',
             function (ev) {
+              if (!viewSocial || viewSocial.hidden) return;
               var el = ev.target;
               var td = el.closest ? el.closest('td.leads-cell-hover') : null;
               if (!td || !table.contains(td)) return;
@@ -603,8 +905,10 @@
           var tbody = document.getElementById('social-tbody');
           var st = document.getElementById('social-status');
           if (!tbody) return;
-          st.textContent = 'Loading…';
-          st.classList.remove('history-status--error');
+          if (st) {
+            st.textContent = '';
+            st.classList.remove('history-status--error');
+          }
           fetch('/api/social-leads?limit=800')
             .then(function (r) {
               return r.json().then(function (j) {
@@ -613,44 +917,21 @@
             })
             .then(function (x) {
               if (!x.ok) throw new Error((x.j && x.j.error) || 'Failed');
-              window.__scLeadRows = x.j.rows || [];
-              st.textContent = (x.j.count || 0) + ' rows · ' + (x.j.source || '');
-              tbody.innerHTML = '';
-              window.__scLeadRows.forEach(function (row, idx) {
-                var tr = document.createElement('tr');
-                tr.dataset.idx = String(idx);
-                function tdPlain(text, cls) {
-                  var d = document.createElement('td');
-                  if (cls) d.className = cls;
-                  var t = String(text || '');
-                  d.textContent = t || '—';
-                  if (t) {
-                    d.className = (d.className ? d.className + ' ' : '') + 'leads-cell-hover';
-                    d._hoverFull = t;
-                    d.setAttribute('title', t.length > 8000 ? t.slice(0, 8000) + '…' : t);
-                  }
-                  return d;
-                }
-                var plat = document.createElement('td');
-                var pill = document.createElement('span');
-                pill.className = 'platform-pill';
-                pill.textContent = String(row.platform || '—');
-                plat.appendChild(pill);
-                tr.appendChild(plat);
-                tr.appendChild(tdPlain(row.name));
-                tr.appendChild(tdPlain(row.sender_id));
-                tr.appendChild(tdPlain(row.lead_type));
-                tr.appendChild(tdPlain(row.project_type));
-                tr.appendChild(tdPlain(row.status));
-                tr.appendChild(tdHoverLong(row.summary, 100, ''));
-                tr.appendChild(tdHoverLong(row.conversation, 80, 'leads-cell--conversation'));
-                tbody.appendChild(tr);
-              });
-              wireLeadsHoverPopover();
+              window.__scLeadRowsAll = x.j.rows || [];
+              window.__scLeadsFetched = true;
+              if (st) {
+                st.textContent = '';
+                st.classList.remove('history-status--error');
+              }
+              renderLeadsTable();
             })
             .catch(function (e) {
-              st.textContent = e.message || 'Error';
-              st.classList.add('history-status--error');
+              window.__scLeadsFetched = false;
+              window.__scLeadRowsAll = [];
+              if (st) {
+                st.textContent = e.message || 'Error';
+                st.classList.add('history-status--error');
+              }
               tbody.innerHTML = '';
             });
         }
@@ -658,8 +939,8 @@
         document.getElementById('social-tbody').addEventListener('click', function (ev) {
           var tr = ev.target.closest('tr');
           if (!tr || !tr.parentNode) return;
-          var idx = parseInt(tr.getAttribute('data-idx'), 10);
-          var row = window.__scLeadRows[idx];
+          var idx = parseInt(tr.getAttribute('data-orig-idx'), 10);
+          var row = window.__scLeadRowsAll[idx];
           if (!row) return;
           document.querySelectorAll('#social-tbody tr.is-selected').forEach(function (r) {
             r.classList.remove('is-selected');
@@ -669,6 +950,14 @@
         });
 
         document.getElementById('social-refresh').addEventListener('click', loadSocialLeads);
+
+        window.addEventListener(
+          'scroll',
+          function () {
+            hideLeadsHoverPopover();
+          },
+          true,
+        );
 
         function prepVapiModalFromLead() {
           var row = window.__scSelectedLead;
